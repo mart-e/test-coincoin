@@ -1,5 +1,5 @@
 name: CoinCoin
-run-name: Building latest websie
+run-name: Building latest website
 
 on:
   push:
@@ -25,7 +25,7 @@ jobs:
   build:
 
     runs-on: ubuntu-latest
-    permissins:
+    permissions:
       contents: read
     steps:
     - uses: actions/checkout@v7
