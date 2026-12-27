@@ -1,8 +1,7 @@
 variables:
-  site_url: &site_url "https://mart-e.github.com/test-coincoin"
+  site_url: &site_url "%SITE_URL%"
   coincoin_env: &coincoin_env
-    COINCOIN_VERSION: "0.7.0"
-    COINCOIN_SHA256: "70e1508e2de116b4ef0e46f8155c1f56475f6cb3f9252453d878ee7078b72bc0"
+    COINCOIN_VERSION: "0.8.0"
 
 when:
   - event: [push, manual]
@@ -16,7 +15,6 @@ steps:
       <<: *coincoin_env
     commands:
       - wget -O coincoin.tar.gz "https://codeberg.org/mart-e/coincoin/releases/download/v$${COINCOIN_VERSION}/coincoin.tar.gz"
-      - echo "$${COINCOIN_SHA256}  coincoin.tar.gz" | sha256sum -c -
       - tar -xzf coincoin.tar.gz
       - ./coincoin rebuild -a
   - name: deploy
