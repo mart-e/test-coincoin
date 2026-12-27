@@ -1,0 +1,28 @@
+variables:
+  site_url: &site_url "https://mart-e.github.com/test-coincoin"
+  coincoin_env: &coincoin_env
+    COINCOIN_VERSION: "0.7.0"
+    COINCOIN_SHA256: "70e1508e2de116b4ef0e46f8155c1f56475f6cb3f9252453d878ee7078b72bc0"
+
+when:
+  - event: [push, manual]
+    branch: main
+    path: ['links/**', 'config.ini']
+
+steps:
+  - name: build
+    image: buildpack-deps:trixie-curl
+    environment:
+      <<: *coincoin_env
+    commands:
+      - wget -O coincoin.tar.gz "https://codeberg.org/mart-e/coincoin/releases/download/v$${COINCOIN_VERSION}/coincoin.tar.gz"
+      - echo "$${COINCOIN_SHA256}  coincoin.tar.gz" | sha256sum -c -
+      - tar -xzf coincoin.tar.gz
+      - ./coincoin rebuild -a
+  - name: deploy
+    image: codeberg.org/gedankenstuecke/git-pages-woodpecker-plugin:v6
+    settings:
+      TOKEN:
+        from_secret: pages_token
+      UPLOAD_DIR: out
+      SITE_URL: *site_url

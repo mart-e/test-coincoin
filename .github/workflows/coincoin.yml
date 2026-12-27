@@ -1,0 +1,54 @@
+name: CoinCoin
+run-name: Building latest websie
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'links/**'
+      - 'config.ini'
+  workflow_dispatch:
+
+env:
+  COINCOIN_VERSION: "0.7.0"
+  COINCOIN_SHA256: "70e1508e2de116b4ef0e46f8155c1f56475f6cb3f9252453d878ee7078b72bc0"
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+    permissins:
+      contents: read
+    steps:
+    - uses: actions/checkout@v7
+    - name: build
+      run: |
+          wget -O coincoin.tar.gz "https://codeberg.org/mart-e/coincoin/releases/download/v${COINCOIN_VERSION}/coincoin.tar.gz"
+          echo "${COINCOIN_SHA256}  coincoin.tar.gz" | sha256sum -c -
+          tar -xzf coincoin.tar.gz
+          ./coincoin rebuild -a
+    - uses: actions/upload-pages-artifact@v5
+      with:
+        path: out/
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
