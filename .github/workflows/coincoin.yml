@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 env:
-  COINCOIN_VERSION: "0.8.0"
+  COINCOIN_VERSION: "0.8.1"
 
 concurrency:
   group: pages
@@ -33,7 +33,7 @@ jobs:
       run: |
           wget -O coincoin.tar.gz "https://codeberg.org/mart-e/coincoin/releases/download/v${COINCOIN_VERSION}/coincoin.tar.gz"
           tar -xzf coincoin.tar.gz
-          ./coincoin rebuild -a
+          ./coincoin build
     - uses: actions/upload-pages-artifact@v5
       with:
         path: out/
